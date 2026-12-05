@@ -1,0 +1,16 @@
+# Wireplay: let the logged-in user create virtual game pads and the mouse
+# passthrough devices through /dev/uinput.
+#
+# Install:
+#   sudo cp 60-wireplay-uinput.rules /etc/udev/rules.d/
+#   sudo modprobe uinput
+#   sudo udevadm control --reload && sudo udevadm trigger
+# (and make uinput load at boot: echo uinput | sudo tee /etc/modules-load.d/uinput.conf)
+
+# Seat ACL for the active local user, plus the "input" group as a fallback.
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"
+
+# The virtual DualShock 4 touchpad would otherwise also drive the desktop
+# cursor like a laptop touchpad (as a real DS4 does). Mouse passthrough is
+# the intended way to move the cursor, so keep libinput off it.
+SUBSYSTEM=="input", ATTRS{phys}=="wireplay-p*", ATTRS{name}=="*Wireless Controller Touchpad", ENV{LIBINPUT_IGNORE_DEVICE}="1"

@@ -1,0 +1,75 @@
+name: Windows portable build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: NASM (SIMD for libjpeg-turbo)
+        uses: ilammy/setup-nasm@v1
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DWIREPLAY_STATIC_RUNTIME=ON
+          -DWIREPLAY_BUILD_TOOLS=OFF
+          -DWIREPLAY_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Check the exe needs no runtime DLLs
+        shell: pwsh
+        run: |
+          $deps = dumpbin /dependents build\wireplay.exe | Out-String
+          Write-Host $deps
+          if ($deps -match '(?i)(msvcp|vcruntime|ucrtbase)[0-9_]*d?\.dll') {
+            throw 'wireplay.exe still depends on the VC++ runtime DLLs'
+          }
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item build\wireplay.exe dist\Wireplay.exe
+          "{0:N2} MB" -f ((Get-Item dist\Wireplay.exe).Length / 1MB)
+          Compress-Archive -Path dist\Wireplay.exe -DestinationPath dist\Wireplay-windows-x64-portable.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wireplay-windows-x64-portable
+          path: dist/Wireplay.exe
+          if-no-files-found: error
+
+      - name: Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Wireplay.exe
+            dist/Wireplay-windows-x64-portable.zip
+          body: |
+            Portable Wireplay for Windows x64: download `Wireplay.exe` and run it, no install.
+            Virtual controllers need the ViGEmBus driver once per PC:
+            https://github.com/nefarius/ViGEmBus/releases/latest

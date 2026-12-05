@@ -1,0 +1,172 @@
+{
+  "description": "Wireplay protocol v1 test vectors. All hex is lowercase, no separators. See docs/PROTOCOL.md.",
+  "udp": [
+    {
+      "name": "input_basic",
+      "type": "INPUT",
+      "fields": {
+        "session": 3735928559,
+        "seq": 42,
+        "buttons": 16401,
+        "lx": -32768,
+        "ly": 32767,
+        "rx": 1000,
+        "ry": -1000,
+        "l2": 255,
+        "r2": 0,
+        "flags": 3,
+        "mouse_buttons": 1,
+        "gyro_x": 160,
+        "gyro_y": -320,
+        "gyro_z": 16,
+        "accel_x": 0,
+        "accel_y": 4096,
+        "accel_z": -410,
+        "mouse_dx_total": 1234,
+        "mouse_dy_total": -5678,
+        "wheel_total": -240,
+        "abs_x": 32768,
+        "abs_y": 16384,
+        "touch0_id": 7,
+        "touch1_id": 0,
+        "touch0_x": 960,
+        "touch0_y": 471,
+        "touch1_x": 0,
+        "touch1_y": 0
+      },
+      "hex": "57500101efbeadde2a000000114000000080ff7fe80318fcff000301a000c0fe10000000001066fed2040000d2e9ffff10ffffff008000400700c003d70100000000"
+    },
+    {
+      "name": "input_extremes",
+      "type": "INPUT",
+      "fields": {
+        "session": 1,
+        "seq": 4294967295,
+        "buttons": 135432,
+        "lx": 0,
+        "ly": 0,
+        "rx": 32767,
+        "ry": -32768,
+        "l2": 0,
+        "r2": 200,
+        "flags": 12,
+        "mouse_buttons": 6,
+        "gyro_x": -32768,
+        "gyro_y": 32767,
+        "gyro_z": 0,
+        "accel_x": -4096,
+        "accel_y": 0,
+        "accel_z": 4096,
+        "mouse_dx_total": -2147483648,
+        "mouse_dy_total": 2147483647,
+        "wheel_total": 120,
+        "abs_x": 65535,
+        "abs_y": 0,
+        "touch0_id": 0,
+        "touch1_id": 127,
+        "touch0_x": 0,
+        "touch0_y": 0,
+        "touch1_x": 1919,
+        "touch1_y": 941
+      },
+      "hex": "5750010101000000ffffffff0811020000000000ff7f008000c80c060080ff7f000000f00000001000000080ffffff7f78000000ffff0000007f000000007f07ad03"
+    },
+    {
+      "name": "ping",
+      "type": "PING",
+      "fields": {
+        "session": 3735928559,
+        "seq": 7,
+        "t": 1234567890123
+      },
+      "hex": "57500102efbeadde07000000cb04fb711f010000"
+    },
+    {
+      "name": "pong",
+      "type": "PONG",
+      "fields": {
+        "session": 3735928559,
+        "seq": 9,
+        "t": 1234567890123
+      },
+      "hex": "57500103efbeadde09000000cb04fb711f010000"
+    },
+    {
+      "name": "video_fragment",
+      "type": "VIDEO",
+      "fields": {
+        "session": 3735928559,
+        "seq": 100,
+        "frame_id": 5,
+        "frame_size": 2500,
+        "frag_index": 2,
+        "frag_count": 3,
+        "codec": 1,
+        "flags": 1,
+        "width": 960,
+        "height": 540,
+        "payload_len": 100,
+        "payload_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263"
+      },
+      "hex": "57500110efbeadde6400000005000000c4090000020003000101c0031c026400000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263"
+    }
+  ],
+  "tcp_frames": [
+    {
+      "name": "ping_frame",
+      "json": {
+        "type": "ping",
+        "t": 5
+      },
+      "compact_json": "{\"type\":\"ping\",\"t\":5}",
+      "hex": "150000007b2274797065223a2270696e67222c2274223a357d",
+      "note": "Decoders must accept any valid JSON body; the byte-exact check applies only when the encoder emits compact JSON with keys in this order."
+    }
+  ],
+  "qr": [
+    {
+      "name": "qr_basic",
+      "uri": "wireplay://connect?v=1&h=192.168.1.20,10.0.0.4&p=47820&u=47821&k=048213&n=DESKTOP%20ABC",
+      "parsed": {
+        "v": 1,
+        "hosts": [
+          "192.168.1.20",
+          "10.0.0.4"
+        ],
+        "tcp_port": 47820,
+        "udp_port": 47821,
+        "pin": "048213",
+        "name": "DESKTOP ABC"
+      }
+    }
+  ],
+  "mouse_delta_examples": [
+    {
+      "last_total": 2147483647,
+      "new_total": -2147483648,
+      "expected_delta": 1
+    },
+    {
+      "last_total": 100,
+      "new_total": 40,
+      "expected_delta": -60
+    }
+  ],
+  "seq_newer_examples": [
+    {
+      "last": 4294967295,
+      "incoming": 0,
+      "is_newer": true
+    },
+    {
+      "last": 10,
+      "incoming": 9,
+      "is_newer": false
+    },
+    {
+      "last": 10,
+      "incoming": 10,
+      "is_newer": false
+    }
+  ]
+}

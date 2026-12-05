@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Wireplay
+GenericName=Phone game controller
+Comment=Use your phone as a game controller
+Exec=wireplay
+Icon=wireplay
+Categories=Game;Utility;
+Keywords=gamepad;controller;joystick;phone;
+Terminal=false
+StartupWMClass=wireplay
