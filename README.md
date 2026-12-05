@@ -15,7 +15,9 @@ fonts, icons and shaders are all inside the one file. Settings go to
 [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases/latest) driver
 installed once on the PC.
 
-To publish a release, push a tag: `git tag v0.1.0 && git push origin v0.1.0`.
+Every push to `main` builds the exe and publishes a release with the next
+patch tag (`v0.1.0`, `v0.1.1`, ...). To bump the minor or major version, push
+that tag by hand once (e.g. `v0.2.0`); later pushes count on from it.
 
 ## Features
 
